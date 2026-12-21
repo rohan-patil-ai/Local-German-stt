@@ -1,0 +1,58 @@
+# de-stt-redact
+
+Self-hosted German speech-to-text with PII redaction, containerised, deployed on Kubernetes, with CI eval gates and MCP tools.
+
+**Status:** week 0 — repo scaffold. Nothing implemented yet.
+
+## Pipeline
+
+audio → voice-activity detection → pretrained Whisper → German text → PII redaction (names, IBAN, phone, address) → output
+
+## Planned interfaces
+
+| Endpoint / command | Input | Output |
+|:---|:---|:---|
+| `POST /transcribe` | multipart audio | `{text, redacted_text, entities, duration_s, asr_s, rtf}` |
+| `POST /redact` | `{text}` JSON | `{redacted_text, entities}` |
+| `GET /healthz` | — | health status |
+| `stt-redact transcribe <file>` | audio file | text + segments + timings |
+
+## Numbers (filled as measured on an M2, CPU-only)
+
+| What | Value |
+|:---|:---|
+| WER / CER on German eval set (Whisper `small`) | — |
+| WER / CER (Whisper `large-v3-turbo`) | — |
+| Speed relative to real time (RTF) | — |
+| PII precision / recall per entity type | — |
+| Redaction recall on ASR text vs clean text | — |
+| Latency p50 / p95 | — |
+| Image size | — |
+| Cost per audio hour | — |
+
+## Roadmap (~8 h/week, thesis first)
+
+| Week | Ship |
+|:---|:---|
+| 1 | repo, Whisper `small` baseline, FastAPI, Docker (expect ~10–12 h with tooling setup) |
+| 2 | Compose, tests, CI, WER harness; compare `large-v3-turbo` |
+| 3 | local Kubernetes (kind/k3d): probes, limits, autoscaling, rolling update |
+| 4 | PII rules + evaluation; compare rules vs Presidio |
+| 5 | PyTorch token-classification model for PII (plain training loop) |
+| 6 | Prometheus/Grafana, autoscaling under load, failure drills |
+| 7 | AWS Free plan: S3, ECR, k3s on one small Graviton EC2 instance, budget alerts, destroy same day |
+| 8 | MCP server (`transcribe`, `redact`) and write-up |
+
+Cut lines if time runs out: MCP first, then AWS (keep local Kubernetes), never Docker, CI or evaluation.
+
+## Development
+
+```bash
+uv python install 3.12
+uv sync --extra dev
+uv run pytest
+```
+
+## Deutsch
+
+Selbst gehostete deutsche Spracherkennung mit Schwärzung personenbezogener Daten (PII). Gebaut mit Whisper, FastAPI, Docker und Kubernetes.
