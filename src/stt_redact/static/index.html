@@ -1,48 +1,100 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>de-stt-redact</title><style>
-:root{--paper:#FBFAF8;--ink:#1A1A18;--muted:#6B6A66;--line:#E5E3DE;--accent:#2F6F5E;--accent-soft:#EAF2EF;--r:10px}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>de-stt-redact</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%232F6F5E'/%3E%3Crect x='9' y='5' width='6' height='9' rx='3' fill='%23fff'/%3E%3Cpath d='M6 11a6 6 0 0 0 12 0' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3Cpath d='M12 17v3' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E"><style>
+:root{--paper:#FBFAF8;--ink:#1A1A18;--muted:#5E5D58;--line:#E3E1DB;--accent:#2F6F5E;--accent-hover:#276050;--accent-soft:#EAF2EF;--r:14px;--ease:cubic-bezier(.2,.7,.2,1)}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
-.wrap{max-width:760px;margin:0 auto;padding:48px 24px 96px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:48px 24px 96px}
 header{display:flex;flex-direction:column;gap:8px;margin-bottom:40px}
-.wordmark{font-family:Georgia,"Times New Roman",serif;font-size:24px;margin:0}
+.wordmark{font-family:Georgia,"Times New Roman",serif;font-size:24px;font-weight:600;letter-spacing:-.01em;margin:0}
 .tagline{color:var(--muted);margin:0}
-.drop{border:1px dashed var(--line);border-radius:var(--r);background:#fff;padding:32px 24px;text-align:center;transition:border-color 120ms ease}
-.drop.over{border-color:var(--accent)}
-.drop p{margin:0 0 12px;color:var(--muted)}
-.btn{appearance:none;border:1px solid var(--line);background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;font:inherit;cursor:pointer;transition:opacity 120ms ease}
-.btn:hover{opacity:.85}.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.recorder{display:flex;flex-direction:column;align-items:center;gap:16px;margin-bottom:40px}
+.mic{width:88px;height:88px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease),box-shadow .18s var(--ease),transform .12s var(--ease)}
+.mic:hover{border-color:#D6D3CC;box-shadow:0 4px 16px rgba(26,26,24,.08)}
+.mic:active{transform:scale(.97)}
+.mic:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.mic.recording{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 20px rgba(47,111,94,.3)}
+.mic.recording:hover{background:var(--accent-hover)}
+.mic-glyph{display:grid;place-items:center}.mic-glyph svg{width:34px;height:34px;display:block}
+.levels{display:flex;align-items:flex-end;gap:4px;height:26px;opacity:0;transition:opacity .18s var(--ease)}
+.recorder.live .levels{opacity:1}
+.levels i{display:block;width:3px;height:4px;border-radius:2px;background:var(--accent);transition:height .09s linear}
+.hint{margin:0;color:var(--muted);font-size:13px;text-align:center}
+.drop{border:1px dashed var(--line);border-radius:var(--r);background:#fff;padding:20px;text-align:center;transition:border-color .15s ease,background .15s ease}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 16px;border-radius:10px;font:inherit;font-size:14px;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.btn:hover{background:#F4F2EE;border-color:#D6D3CC}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #file-name{font-size:13px;color:var(--muted);margin-top:8px}
 .status{margin:16px 0 0;font-size:13px;color:var(--muted);min-height:18px}
-.result{display:none;margin-top:32px} .result.on{display:block}
-.card{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:24px} .card+.card{margin-top:16px}
-.label{font-size:12px;color:var(--muted);margin:0 0 8px}
-.transcript{font-size:17px;line-height:1.6;margin:0;white-space:pre-wrap;word-break:break-word}
+.result{display:none;margin-top:32px}.result.on{display:block}
+.card{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:24px}.card+.card{margin-top:16px}
+.label{font-size:12px;font-weight:600;color:var(--muted);margin:0 0 8px}
+.transcript{font-size:17px;line-height:1.6;margin:0;white-space:pre-wrap;word-break:break-word;min-height:1.6em}
+.transcript:empty::before{content:attr(data-placeholder);color:var(--muted)}
 mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 4px}
 .metrics{display:flex;flex-wrap:wrap;gap:24px;margin-top:16px;font-variant-numeric:tabular-nums}
-.metric strong{display:block;font-size:18px} .metric span{font-size:12px;color:var(--muted)}
+.metric strong{display:block;font-size:18px}.metric span{font-size:12px;color:var(--muted)}
 .entities{margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
-.entities li{padding:4px 0;border-top:1px solid var(--line)}
+.entities li{padding:6px 0;border-top:1px solid var(--line)}
 footer{margin-top:48px;font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head>
 <body>
 <div class="wrap">
 <header><h1 class="wordmark">de-stt-redact</h1><p class="tagline">German speech-to-text with automatic PII redaction</p></header>
-<form class="drop" id="drop" aria-label="Upload audio"><p>Drop a German audio file here, or choose one</p><input id="file" type="file" accept="audio/*" hidden><button type="button" class="btn" id="browse">Choose file</button><div id="file-name"></div><div class="status" id="status" role="status" aria-live="polite"></div></form>
+<section class="recorder" id="recorder" aria-label="Live recording">
+<button class="mic" id="mic" type="button" aria-label="Start recording"><span class="mic-glyph" id="micGlyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></span></button>
+<div class="levels" id="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="hint">Tap the mic and speak — or drop an audio file below.</p>
+</section>
+<form class="drop" id="drop" aria-label="Upload audio"><p>Drop a German audio file here, or choose one</p><input id="file" type="file" accept="audio/*" hidden><button type="button" class="btn" id="browse">Choose file</button><div id="file-name"></div></form>
+<div class="status" id="status" role="status" aria-live="polite"></div>
 <section class="result" id="result" aria-live="polite">
-<div class="card"><p class="label">Transcript</p><p class="transcript" id="transcript"></p></div>
+<div class="card"><p class="label">Transcript</p><p class="transcript" id="transcript" data-placeholder="Listening…"></p></div>
 <div class="card"><p class="label">Redacted</p><p class="transcript" id="redacted"></p><ul class="entities" id="entities"></ul></div>
 <div class="metrics" id="metrics"></div></section>
 <footer>Runs locally. Audio is processed by your own Whisper model; no data leaves this machine.</footer>
 </div>
 <script>
 
-const drop=document.getElementById('drop'),fileInput=document.getElementById('file'),browse=document.getElementById('browse'),fileName=document.getElementById('file-name'),statusEl=document.getElementById('status'),result=document.getElementById('result'),transcriptEl=document.getElementById('transcript'),redactedEl=document.getElementById('redacted'),entitiesEl=document.getElementById('entities'),metricsEl=document.getElementById('metrics');
+const drop=document.getElementById('drop'),fileInput=document.getElementById('file'),browse=document.getElementById('browse'),fileName=document.getElementById('file-name'),statusEl=document.getElementById('status'),result=document.getElementById('result'),transcriptEl=document.getElementById('transcript'),redactedEl=document.getElementById('redacted'),entitiesEl=document.getElementById('entities'),metricsEl=document.getElementById('metrics'),recorder=document.getElementById('recorder'),micBtn=document.getElementById('mic'),micGlyph=document.getElementById('micGlyph'),levelsEl=document.getElementById('levels');
 browse.onclick=()=>fileInput.click();fileInput.onchange=()=>fileInput.files[0]&&run(fileInput.files[0]);
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)run(f)});
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderRedacted(text,entities){if(!entities.length)return esc(text);let out='',cursor=0;const sorted=[...entities].sort((a,b)=>a.start-b.start);for(const e of sorted){if(e.start<cursor)continue;out+=esc(text.slice(cursor,e.start));out+='<mark>'+esc(text.slice(e.start,e.end))+'</mark>';cursor=e.end}return out+esc(text.slice(cursor))}
-async function run(file){fileName.textContent=file.name;statusEl.textContent='Transcribing...';result.classList.remove('on');metricsEl.innerHTML='';entitiesEl.innerHTML='';const fd=new FormData();fd.append('file',file);try{const res=await fetch('/transcribe',{method:'POST',body:fd});if(!res.ok)throw new Error('Request failed: '+res.status);const data=await res.json();transcriptEl.textContent=data.text||'(no speech detected)';redactedEl.innerHTML=renderRedacted(data.text||'',data.entities||[]);entitiesEl.innerHTML=(data.entities||[]).map(e=>'<li>'+e.label+' — '+esc(e.value)+'</li>').join('');metricsEl.innerHTML='<div class="metric"><strong>'+data.duration_s.toFixed(2)+' s</strong><span>Duration</span></div><div class="metric"><strong>'+data.asr_s.toFixed(2)+' s</strong><span>ASR time</span></div><div class="metric"><strong>'+data.rtf.toFixed(3)+'</strong><span>RTF</span></div>';result.classList.add('on');statusEl.textContent='Done.'}catch(err){statusEl.textContent='Could not transcribe: '+err.message}}</script>
+async function run(file){stopMic();fileName.textContent=file.name;statusEl.textContent='Transcribing...';result.classList.remove('on');metricsEl.innerHTML='';entitiesEl.innerHTML='';const fd=new FormData();fd.append('file',file);try{const res=await fetch('/transcribe',{method:'POST',body:fd});if(!res.ok)throw new Error('Request failed: '+res.status);const data=await res.json();transcriptEl.textContent=data.text||'(no speech detected)';redactedEl.innerHTML=renderRedacted(data.text||'',data.entities||[]);entitiesEl.innerHTML=(data.entities||[]).map(e=>'<li>'+e.label+' — '+esc(e.value)+'</li>').join('');metricsEl.innerHTML='<div class="metric"><strong>'+data.duration_s.toFixed(2)+' s</strong><span>Duration</span></div><div class="metric"><strong>'+data.asr_s.toFixed(2)+' s</strong><span>ASR time</span></div><div class="metric"><strong>'+data.rtf.toFixed(3)+'</strong><span>RTF</span></div>';result.classList.add('on');statusEl.textContent='Done.'}catch(err){statusEl.textContent='Could not transcribe: '+err.message}}
+const MIC_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>';
+const STOP_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2.5" fill="currentColor"/></svg>';
+const workletSrc=`class Rec extends AudioWorkletProcessor{constructor(){super();this.q=[];this.n=0}process(inputs){const ch=inputs[0]&&inputs[0][0];if(ch){this.q.push(ch.slice(0));this.n+=ch.length;if(this.n>=2048){const out=new Float32Array(this.n);let o=0;for(const a of this.q){out.set(a,o);o+=a.length}this.port.postMessage(out);this.q=[];this.n=0}}return true}}registerProcessor('rec',Rec)`;
+const workletUrl=URL.createObjectURL(new Blob([workletSrc],{type:'application/javascript'}));
+let mic=null,starting=false;
+const zeros=()=>Array(levelsEl.children.length).fill(0);
+micBtn.onclick=()=>{if(starting)return;if(mic)stopMic();else startMic()};
+function setMicUI(on){micBtn.classList.toggle('recording',on);recorder.classList.toggle('live',on);micBtn.setAttribute('aria-label',on?'Stop recording':'Start recording');micGlyph.innerHTML=on?STOP_ICON:MIC_ICON}
+function renderLevels(levels){const bars=levelsEl.children;for(let i=0;i<bars.length;i++){const v=Math.min(1,Math.sqrt(levels[i]||0)*4);bars[i].style.height=(4+v*22)+'px'}}
+function metric(label,value){return '<div class="metric"><strong>'+value+'</strong><span>'+label+'</span></div>'}
+function paintResult(text,entities,metricsHtml){transcriptEl.textContent=text;redactedEl.innerHTML=renderRedacted(text||'',entities||[]);entitiesEl.innerHTML=(entities||[]).map(e=>'<li>'+e.label+' — '+esc(e.value)+'</li>').join('');metricsEl.innerHTML=metricsHtml;result.classList.add('on')}
+function flush(state){if(!state.pending.length||state.ws.readyState!==WebSocket.OPEN)return;let total=0;for(const a of state.pending)total+=a.length;const out=new Float32Array(total);let o=0;for(const a of state.pending){out.set(a,o);o+=a.length}state.pending=[];state.ws.send(out.buffer)}
+function teardown(state){clearInterval(state.timer);try{state.node.disconnect()}catch(e){}try{state.stream.getTracks().forEach(t=>t.stop())}catch(e){}try{state.ctx.close()}catch(e){}if(mic===state){mic=null;setMicUI(false);renderLevels(zeros())}}
+async function startMic(){
+if(starting||mic)return;starting=true;statusEl.textContent='Requesting microphone…';
+let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}catch(err){starting=false;statusEl.textContent='Microphone unavailable: '+(err.message||err);return}
+let ctx,node;try{ctx=new AudioContext({sampleRate:16000});await ctx.audioWorklet.addModule(workletUrl);const source=ctx.createMediaStreamSource(stream);node=new AudioWorkletNode(ctx,'rec');source.connect(node);node.connect(ctx.destination)}catch(err){starting=false;try{stream.getTracks().forEach(t=>t.stop())}catch(e){}statusEl.textContent='Audio capture failed: '+(err.message||err);return}
+const ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws/transcribe');
+const state={stream,ctx,node,ws,pending:[],levels:zeros(),timer:null,finalResolve:null};mic=state;starting=false;
+node.port.onmessage=e=>{state.pending.push(e.data);let s=0;const d=e.data;for(let i=0;i<d.length;i++)s+=d[i]*d[i];state.levels.push(Math.sqrt(s/d.length));state.levels.shift();renderLevels(state.levels)};
+ws.onopen=()=>{setMicUI(true);result.classList.remove('on');transcriptEl.textContent='';redactedEl.innerHTML='';entitiesEl.innerHTML='';metricsEl.innerHTML='';statusEl.textContent='Listening… speak now.';state.timer=setInterval(()=>flush(state),1200)};
+ws.onmessage=e=>{const d=JSON.parse(e.data);if(d.text){state.gotText=true;paintResult(d.text,d.entities,metric('Duration',d.duration_s.toFixed(2)+' s'))}if(state.finalResolve){const r=state.finalResolve;state.finalResolve=null;r()}};
+ws.onerror=()=>{statusEl.textContent='Connection error.'};
+ws.onclose=()=>{teardown(state);if(state.stopping&&(statusEl.textContent==='Finishing…'||statusEl.textContent==='Listening… speak now.'))statusEl.textContent=state.gotText?'Done.':'No speech detected.'};
+}
+function stopMic(){
+if(!mic)return;const state=mic;mic=null;state.stopping=true;clearInterval(state.timer);setMicUI(false);renderLevels(zeros());statusEl.textContent='Finishing…';
+const close=()=>{try{state.ws.close()}catch(e){}};
+if(state.pending.length&&state.ws.readyState===WebSocket.OPEN){state.finalResolve=close;flush(state);setTimeout(()=>{if(state.finalResolve){state.finalResolve=null;close()}},2000)}else{close()}
+}
+</script>
 </body></html>

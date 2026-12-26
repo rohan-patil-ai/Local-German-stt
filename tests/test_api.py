@@ -47,3 +47,23 @@ def test_transcribe_endpoint(monkeypatch):
     assert "[EMAIL]" in body["redacted_text"]
     assert body["language"] == "de"
     assert body["rtf"] == 0.25
+
+
+def test_ws_transcribe_streams(monkeypatch):
+    def fake_transcribe(audio, **kwargs):
+        return TranscriptionResult(
+            text="Meine Mail ist max@example.com",
+            segments=[],
+            duration_s=1.0,
+            asr_s=0.1,
+            rtf=0.1,
+        )
+
+    monkeypatch.setattr(app_module, "transcribe", fake_transcribe)
+    with client.websocket_connect("/ws/transcribe") as ws:
+        ws.send_bytes(b"\x00\x00\x00\x00")
+        body = ws.receive_json()
+    assert body["text"] == "Meine Mail ist max@example.com"
+    assert "[EMAIL]" in body["redacted_text"]
+    assert body["entities"][0]["label"] == "EMAIL"
+    assert body["duration_s"] == 1.0

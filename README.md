@@ -14,6 +14,7 @@ audio → voice-activity detection → pretrained Whisper → German text → PI
 |:---|:---|:---|
 | `POST /transcribe` | multipart audio | `{text, redacted_text, entities, duration_s, asr_s, rtf}` |
 | `POST /redact` | `{text}` JSON | `{redacted_text, entities}` |
+| `WS /ws/transcribe` | streamed 16 kHz float32 PCM | live `{text, redacted_text, entities, duration_s}` |
 | `GET /healthz` | — | health status |
 | `stt-redact transcribe <file>` | audio file | text + segments + timings |
 

@@ -5,13 +5,16 @@ Endpoints
 - ``POST /transcribe`` – multipart/form-data audio → ``{text, redacted_text, entities, duration_s, asr_s, rtf}``
 - ``POST /redact`` – JSON ``{text}`` → ``{redacted_text, entities}``
 - ``GET /healthz`` – health status
+- ``WS /ws/transcribe`` – stream 16 kHz mono float32 PCM in, get live transcript + redaction back
 """
 
 from __future__ import annotations
 
+import asyncio
 from pathlib import Path
 
-from fastapi import FastAPI, File, UploadFile
+import numpy as np
+from fastapi import FastAPI, File, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 
 from .asr import transcribe
@@ -68,3 +71,39 @@ async def redact_endpoint(payload: dict) -> dict:
     """
     text = payload.get("text", "")
     return redact_text(text)
+
+
+@app.websocket("/ws/transcribe")
+async def ws_transcribe(ws: WebSocket) -> None:
+    """Live transcription: client streams 16 kHz mono float32 PCM chunks.
+
+    Each chunk re-transcribes the accumulated buffer and returns the running
+    transcript plus redaction, so the UI can update as the user speaks.
+    """
+    await ws.accept()
+    buf = np.zeros(0, dtype=np.float32)
+    try:
+        while True:
+            msg = await ws.receive()
+            if msg["type"] == "websocket.disconnect":
+                break
+            raw = msg.get("bytes")
+            if not raw:
+                continue
+            # shortcut: re-transcribes the whole buffer on every chunk (~1s);
+            # fine for voice notes, switch to VAD-segmented streaming past ~2 min
+            buf = np.concatenate([buf, np.frombuffer(raw, dtype=np.float32)])
+            result = await asyncio.to_thread(
+                transcribe, buf, condition_on_previous_text=False
+            )
+            redac = redact_text(result.text)
+            await ws.send_json(
+                {
+                    "text": result.text,
+                    "redacted_text": redac["redacted_text"],
+                    "entities": redac["entities"],
+                    "duration_s": result.duration_s,
+                }
+            )
+    except WebSocketDisconnect:
+        pass
