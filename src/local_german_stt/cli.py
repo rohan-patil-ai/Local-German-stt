@@ -1,8 +1,8 @@
-"""CLI entry point: ``stt-redact transcribe <file>``
+"""CLI entry point: ``local-german-stt transcribe <file>``
 
 Usage
 -----
-    stt-redact transcribe audio.wav
+    local-german-stt transcribe audio.wav
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ def _run_transcribe(filepath: str) -> None:
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
-        prog="stt-redact",
+        prog="local-german-stt",
         description="Self-hosted German speech-to-text with PII redaction",
     )
     sub = parser.add_subparsers(dest="command")

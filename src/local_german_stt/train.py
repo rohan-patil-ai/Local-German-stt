@@ -3,8 +3,8 @@
 Runs on a 16GB MacBook Air M2 with LoRA (batch=1, grad accum) on Whisper small.
 
 Usage:
-    uv run --extra train python -m stt_redact.train --max-steps 500
-    uv run --extra train python -m stt_redact.train --eval
+    uv run --extra train python -m local_german_stt.train --max-steps 500
+    uv run --extra train python -m local_german_stt.train --eval
 
 Requires: uv sync --extra train (installs mlx-tune[audio])
 Dataset:  mozilla-foundation/common_voice_16_0, config "de", split "train"

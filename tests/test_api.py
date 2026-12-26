@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
-from stt_redact import app as app_module
-from stt_redact.app import app
-from stt_redact.asr import TranscriptionResult
+from local_german_stt import app as app_module
+from local_german_stt.app import app
+from local_german_stt.asr import TranscriptionResult
 
 client = TestClient(app)
 
@@ -16,7 +16,7 @@ def test_healthz():
 def test_index_served():
     r = client.get("/")
     assert r.status_code == 200
-    assert "de-stt-redact" in r.text
+    assert "Local-German-stt" in r.text
 
 
 def test_redact_endpoint():

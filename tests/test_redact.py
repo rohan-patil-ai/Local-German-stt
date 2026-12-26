@@ -1,4 +1,4 @@
-from stt_redact.redact import redact, redact_text
+from local_german_stt.redact import redact, redact_text
 
 
 def test_email_redacted():

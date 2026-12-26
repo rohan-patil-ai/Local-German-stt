@@ -1,4 +1,4 @@
-"""FastAPI app for ``de-stt-redact``.
+"""FastAPI app for ``Local-German-stt``.
 
 Endpoints
 ---------
@@ -20,7 +20,7 @@ from fastapi.responses import FileResponse
 from .asr import transcribe
 from .redact import redact_text
 
-app = FastAPI(title="de-stt-redact", version="0.1.0")
+app = FastAPI(title="Local-German-stt", version="0.1.0")
 STATIC = Path(__file__).resolve().parent / "static"
 
 @app.get("/")

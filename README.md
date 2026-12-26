@@ -16,7 +16,7 @@ audio → voice-activity detection → pretrained Whisper → German text → PI
 | `POST /redact` | `{text}` JSON | `{redacted_text, entities}` |
 | `WS /ws/transcribe` | streamed 16 kHz float32 PCM | live `{text, redacted_text, entities, duration_s}` |
 | `GET /healthz` | — | health status |
-| `stt-redact transcribe <file>` | audio file | text + segments + timings |
+| `local-german-stt transcribe <file>` | audio file | text + segments + timings |
 
 ## Numbers (filled as measured on an M2, CPU-only)
 
@@ -52,7 +52,7 @@ Cut lines if time runs out: MCP first, then AWS (keep local Kubernetes), never D
 uv python install 3.12
 uv sync --extra dev
 uv run pytest
-uv run uvicorn stt_redact.app:app --reload   # site at http://localhost:8000
+uv run uvicorn local_german_stt.app:app --reload   # site at http://localhost:8000
 ```
 
 Docker:
@@ -70,8 +70,8 @@ gated: accept the dataset terms on Hugging Face and set `HF_TOKEN` first.
 ```bash
 export HF_TOKEN=...                                   # after accepting common_voice_16_0 terms
 uv sync --extra train
-uv run python -m stt_redact.train --num-samples 2000 --max-steps 500
-uv run python -m stt_redact.train --eval              # WER on test[:100]
+uv run python -m local_german_stt.train --num-samples 2000 --max-steps 500
+uv run python -m local_german_stt.train --eval              # WER on test[:100]
 ```
 
 ## Deutsch
