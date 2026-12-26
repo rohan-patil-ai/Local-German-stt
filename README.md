@@ -2,7 +2,7 @@
 
 Self-hosted German speech-to-text with PII redaction, containerised, deployed on Kubernetes, with CI eval gates and MCP tools.
 
-**Status:** week 0 — repo scaffold. Nothing implemented yet.
+**Status:** week 1 — Whisper `small` baseline, FastAPI (web UI + API), regex redaction, pytest suite, Dockerfile, MLX-tune fine-tune scaffold.
 
 ## Pipeline
 
@@ -21,14 +21,14 @@ audio → voice-activity detection → pretrained Whisper → German text → PI
 
 | What | Value |
 |:---|:---|
-| WER / CER on German eval set (Whisper `small`) | — |
-| WER / CER (Whisper `large-v3-turbo`) | — |
-| Speed relative to real time (RTF) | — |
-| PII precision / recall per entity type | — |
-| Redaction recall on ASR text vs clean text | — |
-| Latency p50 / p95 | — |
-| Image size | — |
-| Cost per audio hour | — |
+| WER / CER on German eval set (Whisper `small`) | pending Common Voice `de` test[:100] |
+| WER / CER (Whisper `large-v3-turbo`) | pending |
+| Speed relative to real time (RTF) | ~0.02 (`small`, CPU int8, 10 s clip, RTF = asr_s / duration_s) |
+| PII precision / recall per entity type | pending labelled set |
+| Redaction recall on ASR text vs clean text | pending |
+| Latency p50 / p95 | pending |
+| Image size | pending `docker build` |
+| Cost per audio hour | pending |
 
 ## Roadmap (~8 h/week, thesis first)
 
@@ -51,6 +51,26 @@ Cut lines if time runs out: MCP first, then AWS (keep local Kubernetes), never D
 uv python install 3.12
 uv sync --extra dev
 uv run pytest
+uv run uvicorn stt_redact.app:app --reload   # site at http://localhost:8000
+```
+
+Docker:
+
+```bash
+docker build -t de-stt-redact .
+docker run -p 8000:8000 de-stt-redact
+```
+
+## Fine-tune (Apple Silicon, MLX)
+
+`train.py` LoRA-fine-tunes Whisper `small` on Common Voice `de`. Common Voice is
+gated: accept the dataset terms on Hugging Face and set `HF_TOKEN` first.
+
+```bash
+export HF_TOKEN=...                                   # after accepting common_voice_16_0 terms
+uv sync --extra train
+uv run python -m stt_redact.train --num-samples 2000 --max-steps 500
+uv run python -m stt_redact.train --eval              # WER on test[:100]
 ```
 
 ## Deutsch

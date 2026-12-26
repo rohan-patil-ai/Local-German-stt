@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>de-stt-redact</title><style>
+:root{--paper:#FBFAF8;--ink:#1A1A18;--muted:#6B6A66;--line:#E5E3DE;--accent:#2F6F5E;--accent-soft:#EAF2EF;--r:10px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:760px;margin:0 auto;padding:48px 24px 96px}
+header{display:flex;flex-direction:column;gap:8px;margin-bottom:40px}
+.wordmark{font-family:Georgia,"Times New Roman",serif;font-size:24px;margin:0}
+.tagline{color:var(--muted);margin:0}
+.drop{border:1px dashed var(--line);border-radius:var(--r);background:#fff;padding:32px 24px;text-align:center;transition:border-color 120ms ease}
+.drop.over{border-color:var(--accent)}
+.drop p{margin:0 0 12px;color:var(--muted)}
+.btn{appearance:none;border:1px solid var(--line);background:var(--ink);color:#fff;padding:12px 20px;border-radius:8px;font:inherit;cursor:pointer;transition:opacity 120ms ease}
+.btn:hover{opacity:.85}.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#file-name{font-size:13px;color:var(--muted);margin-top:8px}
+.status{margin:16px 0 0;font-size:13px;color:var(--muted);min-height:18px}
+.result{display:none;margin-top:32px} .result.on{display:block}
+.card{border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:24px} .card+.card{margin-top:16px}
+.label{font-size:12px;color:var(--muted);margin:0 0 8px}
+.transcript{font-size:17px;line-height:1.6;margin:0;white-space:pre-wrap;word-break:break-word}
+mark{background:var(--accent-soft);color:var(--accent);border-radius:4px;padding:1px 4px}
+.metrics{display:flex;flex-wrap:wrap;gap:24px;margin-top:16px;font-variant-numeric:tabular-nums}
+.metric strong{display:block;font-size:18px} .metric span{font-size:12px;color:var(--muted)}
+.entities{margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted)}
+.entities li{padding:4px 0;border-top:1px solid var(--line)}
+footer{margin-top:48px;font-size:12px;color:var(--muted)}
+</style></head>
+<body>
+<div class="wrap">
+<header><h1 class="wordmark">de-stt-redact</h1><p class="tagline">German speech-to-text with automatic PII redaction</p></header>
+<form class="drop" id="drop" aria-label="Upload audio"><p>Drop a German audio file here, or choose one</p><input id="file" type="file" accept="audio/*" hidden><button type="button" class="btn" id="browse">Choose file</button><div id="file-name"></div><div class="status" id="status" role="status" aria-live="polite"></div></form>
+<section class="result" id="result" aria-live="polite">
+<div class="card"><p class="label">Transcript</p><p class="transcript" id="transcript"></p></div>
+<div class="card"><p class="label">Redacted</p><p class="transcript" id="redacted"></p><ul class="entities" id="entities"></ul></div>
+<div class="metrics" id="metrics"></div></section>
+<footer>Runs locally. Audio is processed by your own Whisper model; no data leaves this machine.</footer>
+</div>
+<script>
+
+const drop=document.getElementById('drop'),fileInput=document.getElementById('file'),browse=document.getElementById('browse'),fileName=document.getElementById('file-name'),statusEl=document.getElementById('status'),result=document.getElementById('result'),transcriptEl=document.getElementById('transcript'),redactedEl=document.getElementById('redacted'),entitiesEl=document.getElementById('entities'),metricsEl=document.getElementById('metrics');
+browse.onclick=()=>fileInput.click();fileInput.onchange=()=>fileInput.files[0]&&run(fileInput.files[0]);
+['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)run(f)});
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderRedacted(text,entities){if(!entities.length)return esc(text);let out='',cursor=0;const sorted=[...entities].sort((a,b)=>a.start-b.start);for(const e of sorted){if(e.start<cursor)continue;out+=esc(text.slice(cursor,e.start));out+='<mark>'+esc(text.slice(e.start,e.end))+'</mark>';cursor=e.end}return out+esc(text.slice(cursor))}
+async function run(file){fileName.textContent=file.name;statusEl.textContent='Transcribing...';result.classList.remove('on');metricsEl.innerHTML='';entitiesEl.innerHTML='';const fd=new FormData();fd.append('file',file);try{const res=await fetch('/transcribe',{method:'POST',body:fd});if(!res.ok)throw new Error('Request failed: '+res.status);const data=await res.json();transcriptEl.textContent=data.text||'(no speech detected)';redactedEl.innerHTML=renderRedacted(data.text||'',data.entities||[]);entitiesEl.innerHTML=(data.entities||[]).map(e=>'<li>'+e.label+' — '+esc(e.value)+'</li>').join('');metricsEl.innerHTML='<div class="metric"><strong>'+data.duration_s.toFixed(2)+' s</strong><span>Duration</span></div><div class="metric"><strong>'+data.asr_s.toFixed(2)+' s</strong><span>ASR time</span></div><div class="metric"><strong>'+data.rtf.toFixed(3)+'</strong><span>RTF</span></div>';result.classList.add('on');statusEl.textContent='Done.'}catch(err){statusEl.textContent='Could not transcribe: '+err.message}}</script>
+</body></html>

@@ -1,0 +1,49 @@
+from fastapi.testclient import TestClient
+
+from stt_redact import app as app_module
+from stt_redact.app import app
+from stt_redact.asr import TranscriptionResult
+
+client = TestClient(app)
+
+
+def test_healthz():
+    r = client.get("/healthz")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}
+
+
+def test_index_served():
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "de-stt-redact" in r.text
+
+
+def test_redact_endpoint():
+    r = client.post("/redact", json={"text": "Mail an max@example.com"})
+    assert r.status_code == 200
+    body = r.json()
+    assert "[EMAIL]" in body["redacted_text"]
+    assert body["entities"][0]["label"] == "EMAIL"
+
+
+def test_transcribe_endpoint(monkeypatch):
+    def fake_transcribe(path, **kwargs):
+        return TranscriptionResult(
+            text="Meine Mail ist max@example.com",
+            segments=[{"id": 0, "start": 0.0, "end": 1.0, "text": "x", "language": "de"}],
+            duration_s=2.0,
+            asr_s=0.5,
+            rtf=0.25,
+        )
+
+    monkeypatch.setattr(app_module, "transcribe", fake_transcribe)
+    r = client.post(
+        "/transcribe",
+        files={"file": ("a.wav", b"RIFF....WAVE", "audio/wav")},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert "[EMAIL]" in body["redacted_text"]
+    assert body["language"] == "de"
+    assert body["rtf"] == 0.25
