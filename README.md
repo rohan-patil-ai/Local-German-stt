@@ -1,4 +1,4 @@
-# de-stt-redact
+# Local-German-stt
 
 Self-hosted German speech-to-text with PII redaction, containerised, deployed on Kubernetes, with CI eval gates and MCP tools.
 
@@ -58,8 +58,8 @@ uv run uvicorn stt_redact.app:app --reload   # site at http://localhost:8000
 Docker:
 
 ```bash
-docker build -t de-stt-redact .
-docker run -p 8000:8000 de-stt-redact
+docker build -t local-german-stt .
+docker run -p 8000:8000 local-german-stt
 ```
 
 ## Fine-tune (Apple Silicon, MLX)
