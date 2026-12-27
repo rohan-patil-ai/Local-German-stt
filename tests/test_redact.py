@@ -92,7 +92,7 @@ def test_space_separated_strasse_redacted():
 
 
 def test_street_number_in_city_redacted():
-    out, entities = redact("Ich wohne in der Kriegelsteiner Straße 14 in München.")
+    _, entities = redact("Ich wohne in der Kriegelsteiner Straße 14 in München.")
     assert entities[0].label == "ADDRESS"
     assert entities[0].value == "Kriegelsteiner Straße 14 in München"
 
