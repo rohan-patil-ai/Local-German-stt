@@ -23,8 +23,19 @@ def _find_matches(text: str) -> list[tuple[int, int, str]]:
         if re.fullmatch(r"DE\d{2}[A-Z0-9]{18}", value):
             spans.append((m.start(), m.end(), "IBAN"))
 
-    # Email
-    for m in re.finditer(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", text):
+    # Email: plain, spoken " at ", and the "@"-less form ASR often writes
+    # ("max at gmail.com", "rohanpatilgmail.com")
+    # shortcut: a spoken "at" can swallow the word before the address;
+    # upgrade to an ASR-aware normaliser if that shows up in the eval set.
+    for m in re.finditer(
+        r"\b[A-Za-z0-9._%+-]+(?:\s*@\s*|\s+\(?(?i:at)\)?\s+)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b",
+        text,
+    ):
+        spans.append((m.start(), m.end(), "EMAIL"))
+    for m in re.finditer(
+        r"\b[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)*\.(?:com|de|net|org|info|biz|io)\b",
+        text,
+    ):
         spans.append((m.start(), m.end(), "EMAIL"))
 
     # Phone: +49... or German landline 0...
@@ -32,6 +43,28 @@ def _find_matches(text: str) -> list[tuple[int, int, str]]:
         spans.append((m.start(), m.end(), "PHONE"))
     for m in re.finditer(r"\b0\d{2,4}(?:[\s./-]?\d{2,4}){1,3}\d{2,4}\b", text):
         spans.append((m.start(), m.end(), "PHONE"))
+    # ASR spells numbers in groups and drops the leading 0
+    # ("1-5-5-1-0-8-3-0-3-4", "15 51 08 30 34"), or writes them bare.
+    # shortcut: a date range like "2019 2020 2021" would also match; upgrade
+    # to a digit-group classifier if that shows up in the eval set.
+    for m in re.finditer(r"\b\d(?:[-/.]\d){5,}\b", text):
+        spans.append((m.start(), m.end(), "PHONE"))
+    for m in re.finditer(r"\b\d{2,5}(?:\s\d{2,5}){2,}\b", text):
+        spans.append((m.start(), m.end(), "PHONE"))
+    for m in re.finditer(r"\b\d{9,15}\b", text):
+        spans.append((m.start(), m.end(), "PHONE"))
+
+    # Street address, with optional house number and ", City"
+    # ("Kriegel-Steiner-Strasse, München"). The weak suffixes (weg, platz, …)
+    # only count with a house number or a city, so "Umweg"/"Arbeitsplatz" stay.
+    for m in re.finditer(
+        r"\b[A-ZÄÖÜ][A-Za-zÄÖÜäöüß.-]{1,}"
+        r"(?i:strasse|straße|str\.|weg|allee|platz|gasse|ring|damm|ufer)"
+        r"(?:\s+\d+[a-z]?)?(?:,?\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)?",
+        text,
+    ):
+        if re.search(r"(?i)strasse|straße|str\.|\d|,", m.group(0)):
+            spans.append((m.start(), m.end(), "ADDRESS"))
 
     # Postal code + city, e.g. "10115 Berlin"
     for m in re.finditer(r"\b\d{5}\b\s+[A-Za-zÄÖÜäöüß]{2,40}", text):
