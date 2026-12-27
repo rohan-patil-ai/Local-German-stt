@@ -30,6 +30,14 @@ docker run -d --name local-german-stt -p 8000:8000 \
 # open http://localhost:8000
 ```
 
+With a token (recommended on any network):
+
+```bash
+docker run -d --name local-german-stt -p 8000:8000 -e STT_TOKEN=changeme \
+  -v stt-model-cache:/root/.cache/huggingface local-german-stt
+curl -sS -H "Authorization: Bearer changeme" http://localhost:8000/healthz
+```
+
 The first transcription downloads Whisper `small` (~500 MB) into the volume; after that the
 container runs offline. Port 8000 busy? Use `-p 8001:8000`.
 
@@ -79,7 +87,11 @@ Overlaps resolve leftmost-longest, so an IBAN is never also reported as a phone 
   classification).
 - Tuned for German conventions. A bare 9–15 digit number counts as a phone number, so some
   reference numbers are over-redacted — false positives are cheaper than leaks.
-- No authentication: bind it to localhost or a trusted network.
+- **Authentication:** set `STT_TOKEN` and every endpoint/socket requires it
+  (`Authorization: Bearer <token>` over HTTP, `?token=` on the WebSocket). Without it the app
+  rejects unauthenticated requests and rate-limits at 60 req/min per client IP.
+- Default bind is `127.0.0.1`; Docker uses `0.0.0.0` — set `STT_TOKEN` before exposing it on a
+  network.
 - **Not a compliance tool.** Treat the output as a first pass that a human still checks.
 
 ## Measurements (M2, CPU-only)

@@ -17,6 +17,8 @@ def test_index_served():
     r = client.get("/")
     assert r.status_code == 200
     assert "Local-German-stt" in r.text
+    for el in ('id="mic"', 'id="file"', 'id="opts"'):  # recorder, upload, redaction tiles
+        assert el in r.text
 
 
 def test_redact_endpoint():

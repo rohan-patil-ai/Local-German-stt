@@ -7,13 +7,68 @@ Usage:
     uv run --extra train python -m local_german_stt.train --eval
 
 Requires: uv sync --extra train (installs mlx-tune[audio])
-Dataset:  mozilla-foundation/common_voice_16_0, config "de", split "train"
-          (hundreds of validated German hours, CC-0)
+Dataset:  fixie-ai/common_voice_17_0, config "de", split "train" (unofficial CC0
+          mirror of Common Voice; sampled for numbers/PII and native accents)
 """
 
 from __future__ import annotations
 
 import argparse
+import re
+
+from .redact import redact
+
+DATASET = "fixie-ai/common_voice_17_0"
+# accent is free text (73 values in CV17 de), so match German-speaking regions by name
+NATIVE_ACCENT = re.compile(
+    r"deutschland|österreich|schweiz|bundesdeutsch|hochdeutsch|liechtenstein|südtirol",
+    re.IGNORECASE,
+)
+NUMBER = re.compile(r"\d")
+NON_NATIVE_SHARE = 0.1  # max share of non-native accents in the selected sample
+# shortcut: scanning a streaming split decodes audio per row, so cap the scan
+MAX_SCAN_FACTOR = 20
+
+
+def _accent_tier(row: dict) -> int:
+    """0 = native German accent, 1 = no accent given, 2 = non-native."""
+    accent = row.get("accent") or ""
+    if not accent:
+        return 1
+    return 0 if NATIVE_ACCENT.search(accent) else 2
+
+
+def select_samples(rows, num_samples: int) -> list[dict]:
+    """Pick ``num_samples`` Common Voice de rows from a stream.
+
+    Validated clips only (``up_votes > down_votes``) whose sentence has a digit or
+    a PII match, so there is something to redact. Native German accents fill the
+    sample, then unknown accent, plus at most ``NON_NATIVE_SHARE`` non-native.
+    """
+    non_native_quota = int(num_samples * NON_NATIVE_SHARE)
+    native: list[dict] = []
+    unknown: list[dict] = []
+    non_native: list[dict] = []
+
+    for i, row in enumerate(rows):
+        if i >= num_samples * MAX_SCAN_FACTOR:
+            break
+        if row["up_votes"] <= row["down_votes"]:
+            continue
+        sentence = row["sentence"]
+        if not (NUMBER.search(sentence) or redact(sentence)[1]):
+            continue
+        tier = _accent_tier(row)
+        if tier == 2:
+            if len(non_native) < non_native_quota:
+                non_native.append(row)
+        elif len(native) + len(unknown) < num_samples:
+            (native if tier == 0 else unknown).append(row)
+        if len(native) + len(unknown) >= num_samples:
+            break
+
+    picked = (native + unknown)[: num_samples - len(non_native)]
+    return picked + non_native
 
 
 def main() -> None:
@@ -51,14 +106,11 @@ def main() -> None:
 
     from datasets import Audio, load_dataset
 
-    split = f"train[:{args.num_samples}]"
-    print("Loading Common Voice de, split:", split)
-    dataset = load_dataset(
-        "mozilla-foundation/common_voice_16_0", "de", split=split,
-        trust_remote_code=True,
-    )
-    dataset = dataset.cast_column("audio", Audio(sampling_rate=16000))
-    print("Dataset samples:", len(dataset))
+    print("Selecting Common Voice de samples from", DATASET)
+    stream = load_dataset(DATASET, "de", split="train", streaming=True)
+    stream = stream.cast_column("audio", Audio(sampling_rate=16000))
+    train_data = select_samples(stream, args.num_samples)
+    print("Dataset samples:", len(train_data))
 
     collator = STTDataCollator(
         model=model,
@@ -69,7 +121,6 @@ def main() -> None:
         text_column="sentence",
     )
 
-    train_data = [dataset[i] for i in range(len(dataset))]
     trainer = STTSFTTrainer(
         model=model,
         processor=processor,
@@ -90,10 +141,7 @@ def main() -> None:
     )
 
     if args.eval:
-        test = load_dataset(
-            "mozilla-foundation/common_voice_16_0", "de", split="test[:100]",
-            trust_remote_code=True,
-        )
+        test = load_dataset(DATASET, "de", split="test[:100]")
         test = test.cast_column("audio", Audio(sampling_rate=16000))
         FastSTTModel.for_inference(model)
         from jiwer import wer

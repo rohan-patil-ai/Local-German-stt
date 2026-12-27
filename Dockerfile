@@ -11,5 +11,8 @@ RUN pip install --no-cache-dir .
 
 EXPOSE 8000
 
+# Local default binds 127.0.0.1; the container exposes the LAN, so override here.
+ENV STT_HOST=0.0.0.0 STT_PORT=8000
+
 # Model weights are downloaded on first use; mount a volume to cache them.
-CMD ["uvicorn", "local_german_stt.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "uvicorn local_german_stt.app:app --host ${STT_HOST} --port ${STT_PORT}"]

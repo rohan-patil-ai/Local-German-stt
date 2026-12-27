@@ -12,18 +12,22 @@ dependencies = [
   "av>=14,<16",
   "fastapi>=0.115,<1",
   "faster-whisper>=1.2,<2",
-  "jiwer>=3,<5",
+  "numpy>=1.26,<3",
   "python-multipart>=0.0.9,<1",
   "uvicorn[standard]>=0.34,<1",
-  "datasets>=2,<4",
-  "transformers>=4.45",
-  "evaluate>=0.4,<1",
-  "torchaudio>=2.4,<3",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.6,<1", "httpx>=0.27,<1"]
-train = ["mlx-tune[audio]>=0.6"]
+# Only the fine-tune/eval path (train.py imports these inside main()), kept out of the image.
+train = [
+  "mlx-tune[audio]>=0.6",
+  "datasets>=2,<4",
+  "transformers>=4.45",
+  "evaluate>=0.4,<1",
+  "torchaudio>=2.4,<3",
+  "jiwer>=3,<5",
+]
 
 [project.scripts]
 local-german-stt = "local_german_stt.cli:main"

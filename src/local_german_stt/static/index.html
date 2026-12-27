@@ -84,7 +84,7 @@ footer{margin-top:56px;font-size:12px;color:var(--muted)}
 <div class="levels" id="levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <p class="hint">Press the mic and speak.</p>
 </div>
-<form class="drop" id="drop" aria-label="Upload audio"><p>Or drop a German audio file</p><input id="file" type="file" accept="audio/*" hidden><button type="button" class="btn" id="browse">Choose file</button><div id="file-name"></div></form>
+<form class="drop" id="drop" aria-label="Upload audio"><p>Or drop a German audio file</p><input id="file" type="file" accept="audio/*" hidden><button type="button" class="btn" id="browse">Choose file</button><button type="button" class="btn" id="trySample">Try sample audio</button><div id="file-name"></div></form>
 <div class="status" id="status" role="status" aria-live="polite"></div>
 </section>
 <div class="stage">
@@ -105,6 +105,7 @@ const LABELS={IBAN:'IBAN',EMAIL:'Email',PHONE:'Phone',PLZ:'Postcode + city',ADDR
 const keep=new Set(); // labels the user unticked: left as plain text in the redacted view
 let lastText='',lastEntities=[],uploadAbort=null,redactTimer=null;
 browse.onclick=()=>fileInput.click();fileInput.onchange=()=>fileInput.files[0]&&run(fileInput.files[0]);
+trySample.onclick=async()=>{const res=await fetch('/assets/sample_de.wav');if(!res.ok)return;const blob=await res.blob();run(new File([blob],'sample_de.wav',{type:'audio/wav'}));};
 ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)run(f)});
