@@ -83,6 +83,14 @@ def test_street_with_number_and_city_without_comma():
     assert entities[0].value == "Kriegelscheinerstraße 14 München"
 
 
+def test_space_separated_strasse_redacted():
+    # ASR splits the compound: "Kriegelsteiner Straße 14, München"
+    out, entities = redact("Ich wohne im Kriegelsteiner Straße 14, München.")
+    assert entities[0].label == "ADDRESS"
+    assert entities[0].value == "Kriegelsteiner Straße 14, München"
+    assert "Kriegelsteiner" not in out and "München" not in out
+
+
 def test_date_is_not_a_phone():
     text = "Am 12.05.2024 war es warm."
     out, entities = redact(text)

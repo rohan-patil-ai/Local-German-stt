@@ -55,10 +55,11 @@ def _find_matches(text: str) -> list[tuple[int, int, str]]:
         spans.append((m.start(), m.end(), "PHONE"))
 
     # Street address, with optional house number and ", City"
-    # ("Kriegel-Steiner-Strasse, München"). The weak suffixes (weg, platz, …)
-    # only count with a house number or a city, so "Umweg"/"Arbeitsplatz" stay.
+    # ("Kriegel-Steiner-Strasse, München", "Kriegelsteiner Straße 14" — ASR
+    # splits compounds). The weak suffixes (weg, platz, …) only count with a
+    # house number or a city, so "Umweg"/"Arbeitsplatz" stay.
     for m in re.finditer(
-        r"\b[A-ZÄÖÜ][A-Za-zÄÖÜäöüß.-]{1,}"
+        r"\b[A-ZÄÖÜ][A-Za-zÄÖÜäöüß.-]{1,}\s?"
         r"(?i:strasse|straße|str\.|weg|allee|platz|gasse|ring|damm|ufer)"
         r"(?:\s+\d+[a-z]?)?(?:,?\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)?",
         text,
