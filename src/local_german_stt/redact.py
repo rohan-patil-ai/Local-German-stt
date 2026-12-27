@@ -61,7 +61,7 @@ def _find_matches(text: str) -> list[tuple[int, int, str]]:
     for m in re.finditer(
         r"\b[A-ZÄÖÜ][A-Za-zÄÖÜäöüß.-]{1,}\s?"
         r"(?i:strasse|straße|str\.|weg|allee|platz|gasse|ring|damm|ufer)"
-        r"(?:\s+\d+[a-z]?)?(?:,?\s+[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)?",
+        r"(?:\s+\d+[a-z]?)?(?:,?\s+(?:in\s+)?[A-ZÄÖÜ][A-Za-zÄÖÜäöüß-]+)?",
         text,
     ):
         if re.search(r"(?i)strasse|straße|str\.|\d|,", m.group(0)):

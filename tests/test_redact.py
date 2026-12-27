@@ -91,6 +91,12 @@ def test_space_separated_strasse_redacted():
     assert "Kriegelsteiner" not in out and "München" not in out
 
 
+def test_street_number_in_city_redacted():
+    out, entities = redact("Ich wohne in der Kriegelsteiner Straße 14 in München.")
+    assert entities[0].label == "ADDRESS"
+    assert entities[0].value == "Kriegelsteiner Straße 14 in München"
+
+
 def test_date_is_not_a_phone():
     text = "Am 12.05.2024 war es warm."
     out, entities = redact(text)
