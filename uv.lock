@@ -1417,14 +1417,11 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "av" },
-    { name = "datasets" },
-    { name = "evaluate" },
     { name = "fastapi" },
     { name = "faster-whisper" },
-    { name = "jiwer" },
+    { name = "numpy", version = "2.3.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.13'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.13'" },
     { name = "python-multipart" },
-    { name = "torchaudio" },
-    { name = "transformers" },
     { name = "uvicorn", extra = ["standard"] },
 ]
 
@@ -1435,24 +1432,30 @@ dev = [
     { name = "ruff" },
 ]
 train = [
+    { name = "datasets" },
+    { name = "evaluate" },
+    { name = "jiwer" },
     { name = "mlx-tune", extra = ["audio"] },
+    { name = "torchaudio" },
+    { name = "transformers" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "av", specifier = ">=14,<16" },
-    { name = "datasets", specifier = ">=2,<4" },
-    { name = "evaluate", specifier = ">=0.4,<1" },
+    { name = "datasets", marker = "extra == 'train'", specifier = ">=2,<4" },
+    { name = "evaluate", marker = "extra == 'train'", specifier = ">=0.4,<1" },
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "faster-whisper", specifier = ">=1.2,<2" },
     { name = "httpx", marker = "extra == 'dev'", specifier = ">=0.27,<1" },
-    { name = "jiwer", specifier = ">=3,<5" },
+    { name = "jiwer", marker = "extra == 'train'", specifier = ">=3,<5" },
     { name = "mlx-tune", extras = ["audio"], marker = "extra == 'train'", specifier = ">=0.6" },
+    { name = "numpy", specifier = ">=1.26,<3" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8,<10" },
     { name = "python-multipart", specifier = ">=0.0.9,<1" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6,<1" },
-    { name = "torchaudio", specifier = ">=2.4,<3" },
-    { name = "transformers", specifier = ">=4.45" },
+    { name = "torchaudio", marker = "extra == 'train'", specifier = ">=2.4,<3" },
+    { name = "transformers", marker = "extra == 'train'", specifier = ">=4.45" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.34,<1" },
 ]
 provides-extras = ["dev", "train"]
