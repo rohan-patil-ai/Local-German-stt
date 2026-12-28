@@ -4,10 +4,12 @@ Self-hosted German speech-to-text that redacts personal data before you read the
 Audio never leaves the machine: Whisper runs locally, and the web UI shows the transcript
 next to a redacted version with every detected entity listed.
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rohan-patil-ai/Local-German-stt/blob/main/LICENSE)
+[![CI](https://github.com/rohan-patil-ai/Local-German-stt/actions/workflows/ci.yml/badge.svg)](https://github.com/rohan-patil-ai/Local-German-stt/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/local-german-stt)](https://pypi.org/project/local-german-stt/)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776ab.svg)](https://github.com/rohan-patil-ai/Local-German-stt/blob/main/pyproject.toml)
 
-![Local-German-stt web UI](screenshot.png)
+![Local-German-stt web UI](https://raw.githubusercontent.com/rohan-patil-ai/Local-German-stt/main/screenshot.png)
 
 <sub>Sample recording: one phone number, one email and one street address, fully redacted.</sub>
 
@@ -38,6 +40,14 @@ docker run -d --name local-german-stt -p 8000:8000 -e STT_TOKEN=changeme \
 curl -sS -H "Authorization: Bearer changeme" http://localhost:8000/healthz
 ```
 
+Or pull the published image instead of building:
+
+```bash
+docker run -d --name local-german-stt -p 8000:8000 \
+  -v stt-model-cache:/root/.cache/huggingface \
+  ghcr.io/rohan-patil-ai/local-german-stt:latest
+```
+
 The first transcription downloads Whisper `small` (~500 MB) into the volume; after that the
 container runs offline. Port 8000 busy? Use `-p 8001:8000`.
 
@@ -46,6 +56,14 @@ Local run:
 ```bash
 uv sync --extra dev
 uv run run.py                # http://127.0.0.1:8000
+```
+
+From PyPI (no clone):
+
+```bash
+pip install local-german-stt
+local-german-stt transcribe aufnahme.wav     # CLI
+uvicorn local_german_stt.app:app             # web UI + API on http://127.0.0.1:8000
 ```
 
 ## API
@@ -170,7 +188,7 @@ uv run python -m local_german_stt.train --eval              # WER on test[:100]
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](https://github.com/rohan-patil-ai/Local-German-stt/blob/main/LICENSE).
 
 ## Deutsch
 

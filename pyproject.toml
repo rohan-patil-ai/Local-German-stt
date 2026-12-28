@@ -7,7 +7,10 @@ name = "local-german-stt"
 version = "0.1.0"
 description = "Self-hosted German speech-to-text with PII redaction"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
+keywords = ["german", "speech-to-text", "whisper", "pii", "redaction", "privacy", "fastapi"]
 dependencies = [
   "av>=14,<16",
   "fastapi>=0.115,<1",
@@ -31,6 +34,11 @@ train = [
 
 [project.scripts]
 local-german-stt = "local_german_stt.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rohan-patil-ai/Local-German-stt"
+Repository = "https://github.com/rohan-patil-ai/Local-German-stt"
+Issues = "https://github.com/rohan-patil-ai/Local-German-stt/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/local_german_stt"]
